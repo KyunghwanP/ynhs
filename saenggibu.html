@@ -113,6 +113,20 @@
   .form-dl-menu button:hover{background:var(--paper-soft);}
   .form-dl-menu label{display:flex;align-items:center;gap:6px;padding:8px 10px;margin-top:2px;border-top:1px solid var(--rule);
     font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;}
+  /* 인쇄 메뉴 — 누르는 것(무엇을 인쇄할까요?)과 켜고 끄는 것(설정)을 칸으로 나눈다(선생님 2026-12-02 「경계가 없어 헷갈림」).
+     누르는 것은 테두리 있는 단추, 설정은 옅은 회색 상자 안에 줄마다 */
+  .form-dl-menu.pr-menu{min-width:310px;padding:10px;gap:6px;}
+  .pr-menu .pm-h{font-size:12px;font-weight:800;color:var(--ink-soft);padding:2px 4px 0;}
+  .pr-menu .pm-h:not(:first-child){margin-top:6px;}
+  .form-dl-menu.pr-menu button.pm-go{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);}
+  .form-dl-menu.pr-menu button.pm-go:hover{border-color:var(--mon);background:var(--today-tint);}
+  .pr-menu .pm-ic{flex:0 0 auto;font-size:19px;line-height:1;}
+  .pr-menu .pm-go b{display:block;font-size:14.5px;}
+  .pr-menu .pm-opts{display:flex;flex-direction:column;background:var(--paper-soft);border-radius:10px;padding:2px 4px;}
+  .form-dl-menu.pr-menu .pm-opts label{margin:0;border-top:none;align-items:flex-start;gap:9px;padding:9px 8px;}
+  .form-dl-menu.pr-menu .pm-opts label + label{border-top:1px solid var(--rule);}
+  .pr-menu .pm-opts input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;}
+  .pr-menu .pm-opts b{display:block;font-size:14px;}
 
   #main{flex:1;min-height:0;display:flex;flex-direction:column;}
   /* 덜 끝난 업로드 알림 — 올리는 중(파랑) · 쓰다가 멈춤(빨강). 자료가 섞여 보일 수 있을 때만 뜬다 */
@@ -158,6 +172,8 @@
   .cl-item:hover{background:var(--paper);}
   .cl-item.on{background:var(--mon);color:#fff;}
   .cl-cnt{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .stu .fresh{margin-left:0;flex-shrink:0;}
+
   .cl-item.on .cl-cnt{color:#fff;opacity:.85;}
   .roster-head{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;gap:8px;padding:12px 14px;
     background:var(--paper);border-bottom:1px solid var(--rule);font-size:15px;font-weight:900;}
@@ -289,14 +305,15 @@
   .body:hover{border-color:var(--mon);background:var(--today-tint);}
   .tools{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13.5px;color:var(--ink-soft);font-weight:600;}
   .tools .btn{padding:5px 12px;font-size:13.5px;}
-  .grp .gb{font-weight:700;}
-  .grp .gb.over{color:var(--warn);font-weight:800;}
   details{margin-top:10px;}
   details:not(.form-dl) > summary{list-style:none;font-size:14px;padding:6px 16px 6px 12px;}
   details:not(.form-dl) > summary::-webkit-details-marker{display:none;}
   details:not(.form-dl) > summary::before{content:'▸';font-size:12px;transition:transform .15s ease;}
   details[open]:not(.form-dl) > summary::before{transform:rotate(90deg);}
   details .txt{white-space:pre-wrap;font-size:15px;line-height:1.8;padding:8px 2px 2px;word-break:keep-all;overflow-wrap:anywhere;}
+  /* 학생 글(학생보고서 · 자기 평가서 …) — 문안처럼 상자를 누르면 복사(선생님 2026-12-02) */
+  details .txt.self-txt{margin-top:8px;background:var(--paper-soft);border-radius:10px;padding:11px 14px;cursor:copy;border:1px solid transparent;}
+  details .txt.self-txt:hover{border-color:var(--mon);background:var(--today-tint);}
   .ex{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px;margin-top:12px;}
   .ex dt{color:var(--ink-soft);font-weight:700;}
   .ex dd{white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -593,6 +610,7 @@
   .drp-memo .drp-ah b{font-size:14px;font-weight:800;}
   .drp-mt{min-height:64px;font-size:14px;}
   .drp-print .form-dl-menu{min-width:240px;}
+  .drp-print .form-dl-menu.pr-menu{min-width:310px;}
   /* 보조자료 카드의 「→ 자율」 — 작성 칸을 띄웠을 때만 */
   .to-btns{display:none;}
   .pane3.dr-open .to-btns{display:inline-flex;gap:6px;flex-wrap:wrap;}
@@ -685,6 +703,15 @@
   .pr-vt td.v-content{word-break:keep-all;}
   .pr-frame .pr-vt .v-hours,.pr-frame .pr-vt .v-total{text-align:right;font-variant-numeric:tabular-nums;}
   .pr-vt td.v-total{font-weight:700;}
+  /* 학생별 보조자료 인쇄 — 영역 머리 줄, 활동마다 한 칸(활동명 · 부서 · 바이트 / 기재 내용). 학생 글은 고를 때만, 조금 작게 */
+  tr.sp-grp > td{padding:4.4mm 0 1.3mm;border-bottom:.9pt solid var(--ac);break-after:avoid;page-break-after:avoid;}
+  tr.sp-grp b{font-size:10.6pt;font-weight:700;color:var(--ac);letter-spacing:.02em;}
+  tr.sp-grp span{margin-left:2.4mm;font-size:7.8pt;color:var(--mute);}
+  tr.sp-act > td{padding:3mm 0 3.4mm;}
+  .sp-act .pr-sh b{color:#111;font-size:9.8pt;}
+  .sp-self{margin-top:2mm;padding:1.6mm 0 0 3mm;border-left:1.2pt solid var(--hair);}
+  .sp-self > b{display:block;font-size:7.8pt;font-weight:700;color:var(--mute);margin-bottom:.6mm;}
+  .sp-self .pr-t{font-size:9pt;color:#3A3F45;}
   /* 영역 인쇄 — 반 전체를 한 표로(자율만, 진로만 …). 쪽마다 제목·머리줄을 다시 */
   table.pr-list{table-layout:fixed;}
   .pr-list col.c-n{width:11mm;} .pr-list col.c-nm{width:19mm;} .pr-list col.c-b{width:16mm;}
@@ -1552,7 +1579,7 @@ function sgbRosterView(book, sheetRoster, mismatch = []){
     const cl = out[key] = out[key] || [];
     for (const r of list){
       const hit = cl.find(x => !x.extra && x.n === parseInt(r.n, 10));
-      if (hit) hit.k = r.k; else cl.push({ ...r, extra: true });
+      if (hit){ hit.k = r.k; if (r.nw) hit.nw = r.nw; if (r.md) hit.md = r.md; } else cl.push({ ...r, extra: true });
     }
   }
   // 어긋난 줄 — 적힌 번호의 학생과 이름이 같은 학생 모두 ⚠, 이름이 같은 학생은 건수에도 센다
@@ -1724,45 +1751,118 @@ function sgbRowUpdUpload(parsed, oldRowsById, now){
   for (const a of parsed.activities) if (oldRowsById[a.id]) actRows.set(a.id, sgbRowUpd(actRows.get(a.id) || [], oldRowsById[a.id], now));
   return { ...parsed, actRows };
 }
-// 학생별 꼬리표 — 그 학생 줄이 바뀐 때(u)로. 바뀐 지 7일은 모두에게, 그 뒤에는 이 학생 화면에서 그 활동을 아직 안 본 선생님에게.
-// seen 의 「활동id@학년-반-번호」 = 그 학생 화면에서 본 때의 u
-function sgbFreshRow(a, it, key, seen = {}, now = Date.now()){
-  if (!it?.u || !a) return '';
-  const recent = now - Date.parse(it.u) < SGB_FRESH_DAYS * 864e5;
+// 학생별 꼬리표 — 그 학생 줄이 바뀐 때(u)로(이번 배포에서 「수정」 으로 고른 활동은 배포한 때로). 바뀐 지 7일은 모두에게,
+// 그 뒤에는 이 학생 화면에서 그 활동을 아직 안 본 선생님에게. seen 의 「활동id@학년-반-번호」 = 그 학생 화면에서 본 때
+// 처음 올라온 활동(since = upd)이면 'new'(선생님 2026-12-02 「기록에는 왜 NEW 와 수정이 안 뜨냐」 — 학생 카드 · 봉사 누가기록 표에도)
+function sgbFreshRow(a, it, key, seen = {}, now = Date.now(), rel = null){
+  if (!a) return '';
+  const lk = sgbRelKind(a, rel);
+  let k = 'mod', v = 0;
+  if (lk){ k = lk; v = Date.parse(rel.at); }
+  else if (it?.u) v = sgbEff(it.u, rel);
+  else if (a.since && a.since === a.upd){ k = 'new'; v = sgbEff(a.since, rel); }
+  if (!v) return '';
+  const recent = now - v < SGB_FRESH_DAYS * 864e5;
   const saw = seen[`${a.id}@${key}`];
-  if (!recent && saw && Date.parse(saw) >= Date.parse(it.u)) return '';
-  return 'mod';
+  if (!recent && saw && Date.parse(saw) >= v) return '';
+  return k === 'mod' && sgbIsVolunteer(a) ? '' : k;
 }
-
+// 명단 칩(선생님 2026-12-02 「NEW 혹은 수정」) — 그 학생에게 새로 올라온 활동이 있으면 'new', 자기 줄이 바뀌었으면 'mod'(둘 다면 더 늦은 쪽,
+// 같으면 new). 바뀐 지 7일은 모두에게, 이번 배포 기준(rel)이 있으면 7일이 지나도 그 학생 화면을 열어 보기 전까지(선생님 「확인하지 못한 사람은 계속」).
+// 기준이 없으면 7일만 — 옛 자료까지 모두 칩이 붙지 않게. items: 학생 문서의 줄, seenAt: 이 선생님이 그 학생 화면을 마지막으로 연 때
+function sgbChipPick(cands, seenAt, rel, now){
+  const sa = Date.parse(seenAt || '') || 0;
+  let best = null;
+  for (const [k, v] of cands){
+    if (!v || v > now + 864e5) continue;
+    if (!(now - v < SGB_FRESH_DAYS * 864e5 || (rel && sa < v))) continue;
+    if (!best || v > best[1] || (v === best[1] && k === 'new')) best = [k, v];
+  }
+  return best ? best[0] : '';
+}
+// 명단 한 줄(r: { nw, md })과 이번 배포의 학생 표(rel.stu: { '학년-반-번호': new|mod } — 「지금 배포로 알리기」 때 한 번 셈)로 — 읽기 없이
+function sgbRosterChip(r, key, seenAt = '', rel = null, now = Date.now()){
+  const cands = [];
+  const rk = rel?.stu?.[key];
+  if (rk) cands.push([rk, Date.parse(rel.at)]);
+  if (r?.nw) cands.push(['new', sgbEff(r.nw, rel)]);
+  if (r?.md) cands.push(['mod', sgbEff(r.md, rel)]);
+  return sgbChipPick(cands, seenAt, rel, now);
+}
+function sgbStuChip(items, actOf, seenAt = '', rel = null, now = Date.now()){
+  const cands = [];
+  for (const it of items || []){
+    const a = actOf(it.a);
+    if (!a) continue;
+    const lk = sgbRelKind(a, rel), vol = sgbIsVolunteer(a);   // 봉사는 NEW 만(선생님 2026-12-02)
+    if (lk){ if (!(vol && lk === 'mod')) cands.push([lk, Date.parse(rel.at)]); continue; }
+    if (a.since && a.since === a.upd) cands.push(['new', sgbEff(a.since, rel)]);
+    if (it.u && it.u > (a.since || '') && !vol) cands.push(['mod', sgbEff(it.u, rel)]);
+  }
+  return sgbChipPick(cands, seenAt, rel, now);
+}
+// 반 칩 — 그 반에 줄이 있는 활동(byClass)으로 어림한다(학생 문서를 다 읽지 않게). seenAt: 이 선생님이 그 반 명단을 마지막으로 연 때
+function sgbClassChip(ck, acts, seenAt = '', rel = null, now = Date.now()){
+  const cands = [];
+  for (const a of acts || []){
+    if (!((a.byClass || {})[ck] > 0)) continue;
+    const n = sgbActNews(a, rel);
+    if (n) cands.push(n);
+  }
+  return sgbChipPick(cands, seenAt, rel, now);
+}
 // ── 추가·수정 꼬리표 ── 부서가 바로 올리니 '뭐가 새로 들어왔나' 를 앱이 알려 준다(예전엔 시트 이름의 차수로).
 // 올린 지 7일은 모두에게, 그 뒤에는 아직 안 본 선생님에게 볼 때까지. seen: 이 선생님이 본 활동 { id: 그때의 upd }.
 // 처음 날짜 = 바뀐 날짜면 추가, 아니면 수정. 날짜가 없는 옛 기록은 꼬리표 없음.
 const SGB_FRESH_DAYS = 7;
-function sgbFresh(a, seen = {}, now = Date.now()){
-  if (!a?.upd) return '';
-  const recent = now - Date.parse(a.upd) < SGB_FRESH_DAYS * 864e5;
+// 이번 배포(선생님 2026-12-02 「2학기 첫 배포 — 4차 뒤 추가·수정된 시트는 오늘부터 1주일, 확인하지 못한 사람은 계속」).
+// rel = { at, new: [활동 id], mod: [활동 id] }(saenggibu/rel — ⚙ 관리의 「이번 배포」 칸에서 고르고 「지금 배포로 알리기」).
+// 배포(at) 앞에 바뀐 것은 새 소식으로 치지 않고, 고른 활동만 배포한 때에 NEW · 수정. 배포 뒤에 또 바뀌면 그때 것으로(보통 꼬리표).
+// rel 이 없으면 바뀐 때 그대로. sgbEff 는 ms(0 = 새 소식 아님)
+function sgbEff(t, rel){
+  const v = Date.parse(t || '');
+  if (!v) return 0;
+  return rel?.at && v < Date.parse(rel.at) ? 0 : v;
+}
+function sgbRelKind(a, rel){
+  if (!a || !rel?.at) return '';
+  if (Date.parse(a.upd || a.since || '') > Date.parse(rel.at)) return '';
+  return (rel.new || []).includes(a.id) ? 'new' : (rel.mod || []).includes(a.id) ? 'mod' : '';
+}
+// 활동의 새 소식 — [new|mod, 때(ms)] 또는 null
+// 봉사 활동은 NEW 만 — 「수정」 은 띄우지 않는다(선생님 2026-12-02 「봉사활동엔 NEW 만 띄우자」)
+function sgbActNews(a, rel){
+  const lk = sgbRelKind(a, rel);
+  const n = lk ? [lk, Date.parse(rel.at)] : (v => v ? [a.since && a.since === a.upd ? 'new' : 'mod', v] : null)(sgbEff(a?.upd, rel));
+  return n && n[0] === 'mod' && sgbIsVolunteer(a) ? null : n;
+}
+function sgbFresh(a, seen = {}, now = Date.now(), rel = null){
+  const n = sgbActNews(a, rel);
+  if (!n) return '';
+  const recent = now - n[1] < SGB_FRESH_DAYS * 864e5;
   if (!recent && seen[a.id] === a.upd) return '';
-  return a.since && a.since === a.upd ? 'new' : 'mod';
+  return n[0];
 }
 
 // ── 첫 화면(안내판) 새 소식 ── 선생님 2026-12-01 「최근」 은 둘 다 — 지난번에 본 뒤(prev: 이 기기에서 지난번에 연 때)와 최근 7일.
 // 지난번 뒤 것은 isNew(진하게 「새」), 그 밖에 7일 안 것은 흐리게. prev 가 없으면(처음 연 기기) isNew 없이 7일만.
-function sgbHomeAt(at, prev, now = Date.now()){
-  const t = Date.parse(at || ''); if (!t || t > now + 864e5) return null;   // 잘못 적힌 앞날 날짜는 빼고(기기 시계가 조금 늦은 것은 봐준다)
+function sgbHomeAt(at, prev, now = Date.now(), rel = null){
+  const t = sgbEff(at, rel); if (!t || t > now + 864e5) return null;   // 잘못 적힌 앞날 날짜는 빼고(기기 시계가 조금 늦은 것은 봐준다)
   const isNew = !!prev && t > Date.parse(prev);
   return isNew || now - t < SGB_FRESH_DAYS * 864e5 ? { t, isNew } : null;
 }
 // 최근 올라오거나 바뀐 활동 — 바뀐 때(upd, 없으면 since) 최근 것부터. kind: 처음 올림(new) · 내용이 바뀜(mod)
-function sgbHomeActs(acts, prev, now = Date.now()){
-  return (acts || []).map(a => { const h = sgbHomeAt(a.upd || a.since, prev, now);
-    return h && { a, ...h, kind: a.since && a.upd && a.since !== a.upd ? 'mod' : 'new' }; })
-    .filter(Boolean).sort((x, y) => y.t - x.t);
+function sgbHomeActs(acts, prev, now = Date.now(), rel = null){
+  return (acts || []).map(a => { const lk = sgbRelKind(a, rel), h = lk ? sgbHomeAt(rel.at, prev, now) : sgbHomeAt(a.upd || a.since, prev, now, rel);
+    return h && { a, ...h, kind: lk || (a.since && a.upd && a.since !== a.upd ? 'mod' : 'new') }; })
+    .filter(x => x && !(x.kind === 'mod' && sgbIsVolunteer(x.a))).sort((x, y) => y.t - x.t);
 }
 // 우리 반에서 바뀐 학생 — 학생 문서(saenggibuStu)의 줄마다 바뀐 때(u, sgbRowUpd). docs: [{ key, n, nm, items }]
 // 지난번 뒤 바뀐 학생 먼저, 그다음 번호 차례. acts: 바뀐 활동 id 들
-function sgbHomeStus(docs, prev, now = Date.now()){
+function sgbHomeStus(docs, prev, now = Date.now(), rel = null, actOf = () => null){
   return (docs || []).map(d => {
-    const hits = (d?.items || []).map(it => ({ it, h: sgbHomeAt(it.u, prev, now) })).filter(x => x.h);
+    const hits = (d?.items || []).filter(it => { const a = actOf(it.a); return !sgbIsVolunteer(a) || sgbRelKind(a, rel) === 'new'; })   // 봉사는 NEW 만
+      .map(it => ({ it, h: sgbRelKind(actOf(it.a), rel) ? sgbHomeAt(rel.at, prev, now) : sgbHomeAt(it.u, prev, now, rel) })).filter(x => x.h);
     if (!hits.length) return null;
     return { key: d.key, n: d.n, nm: d.nm, t: Math.max(...hits.map(x => x.h.t)), isNew: hits.some(x => x.h.isNew),
       acts: [...new Set(hits.map(x => x.it.a))] };
@@ -2189,8 +2289,18 @@ function sgbBuildDocs(parsed, partBytes = SGB_PART_BYTES){
     return { ...a, parts };
   });
   const roster = {};
-  // k: 그 학생의 자료 건수(명단 옆 숫자)
-  for (const st of parsed.students) (roster[st.g + '-' + st.c] = roster[st.g + '-' + st.c] || []).push({ n: st.n, nm: st.nm, k: st.items.length });
+  // k: 그 학생의 자료 건수(명단 옆 숫자). 명단 칩을 학생 문서를 읽지 않고 그리게(Firebase 읽기를 아끼려고 — 선생님 2026-12-02) —
+  // nw: 그 학생이 든 활동이 처음 올라온 가장 늦은 때(since), md: 그 학생 줄이 처음 올린 뒤에 바뀐 가장 늦은 때(u). 없으면 안 적는다
+  const sinceOf = new Map(parsed.activities.map(a => [a.id, a.since || '']));
+  const volIds = new Set(parsed.activities.filter(sgbIsVolunteer).map(a => a.id));   // 봉사는 NEW 만 — md(수정)에 안 넣는다
+  for (const st of parsed.students){
+    const e = { n: st.n, nm: st.nm, k: st.items.length };
+    let nw = '', md = '';
+    for (const it of st.items){ const s = sinceOf.get(it.a) || ''; if (s > nw) nw = s; if (it.u && it.u > s && it.u > md && !volIds.has(it.a)) md = it.u; }
+    if (nw) e.nw = nw;
+    if (md) e.md = md;
+    (roster[st.g + '-' + st.c] = roster[st.g + '-' + st.c] || []).push(e);
+  }
   // 시트 차례(활동·창체 일정 섞어서) — 합친 것이면 sgbMerge 가 정한 것, 아니면 파일 안 차례
   const order = parsed.order || [...parsed.activities, ...parsed.schedules]
     .map((x, i) => [x.id, (x.pos ?? 999) + i / 1e4]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
@@ -2860,30 +2970,39 @@ const titleHtml = a => {
 const roundTxt = a => (a.rounds || []).length ? a.rounds.join('·') + '차' : '';
 // 이 선생님이 본 활동 — 브라우저에 기억한다(기기마다 따로). 지금 목록에 없는 것은 덜어 낸다.
 const SEEN_KEY = 'sgbSeen';
+let REL = null;                               // 배포 기준(saenggibu/rel) — { from, at, by }. 없으면 null
 let SEEN = (() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) { return {}; } })();
 function markSeen(list){
   let dirty = false;
   for (const a of list) if (a?.upd && SEEN[a.id] !== a.upd){ SEEN[a.id] = a.upd; dirty = true; }
   if (!dirty) return;
   const ids = new Set([...(META?.activities || []), ...(META?.schedules || [])].map(x => x.id));
-  for (const k of Object.keys(SEEN)) if (!ids.has(k.split('@')[0])) delete SEEN[k];
+  for (const k of Object.keys(SEEN)) if (!k.startsWith('@') && !ids.has(k.split('@')[0])) delete SEEN[k];   // 「@학년-반-번호」 = 학생 화면을 연 때(명단 칩)
   try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {}
 }
 // 학생 화면에서 본 줄 — 「활동id@학년-반-번호」 에 그 줄의 u(학생별 「수정」 꼬리표가 7일 뒤에 빠지는 기준)
+// 학생 화면을 연 때 — 명단의 NEW · 수정 칩이 「확인할 때까지」 의 기준으로 본다
+function markSeenStu(key){
+  SEEN['@' + key] = new Date().toISOString();
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {}
+}
 function markSeenRows(items, key){
-  let dirty = false;
-  for (const it of items){ if (!it.u) continue; const k = `${it.a}@${key}`;
-    if (!SEEN[k] || Date.parse(SEEN[k]) < Date.parse(it.u)){ SEEN[k] = it.u; dirty = true; } }
-  if (dirty) try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {}
+  const now = new Date().toISOString();
+  for (const it of items) SEEN[`${it.a}@${key}`] = now;     // 본 때(이번 배포에서 「수정」 으로 고른 활동은 줄에 u 가 없어도 본 것으로)
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {}
 }
 // 학생별 「수정」 — 그 학생 줄이 바뀌었을 때만(활동의 다른 학생 줄이 바뀐 것으로는 안 뜬다)
-const freshRowHtml = (a, it, key) => sgbFreshRow(a, it, key, SEEN) ? `<span class="fresh mod" title="이 학생 내용이 바뀜 · ${fmtAt(it.u)}">수정</span>` : '';
+const freshRowOf = (a, it, key) => { const f = sgbFreshRow(a, it, key, SEEN, Date.now(), REL); return f === 'new' && !freshNewOn() ? '' : f; };
+const freshRowHtml = (a, it, key) => { const f = freshRowOf(a, it, key);
+  return f ? `<span class="fresh ${f}" title="${f === 'new' ? '새로 올라옴' : '이 학생 내용이 바뀜'}">${f === 'new' ? 'NEW' : '수정'}</span>` : ''; };
 // 「추가」 꼬리표는 당분간 감춘다(선생님 2026-10-30 「보조자료 업로드됐을 때 추가 생기는 거 — 당분간 안 보이게, 일단은」 — 처음 올리면 모든 활동이 새것이라
 // 온통 빨갛다). 다시 보이려면 true. 「수정」(내용이 바뀜)은 그대로. 「추가·수정만」 거르기도 같이 「수정만」
 const SGB_FRESH_NEW = false;
-const freshOf = a => { const f = sgbFresh(a, SEEN); return f === 'new' && !SGB_FRESH_NEW ? '' : f; };
+// 배포 기준을 정했으면(REL) 처음 올라온 활동도 「NEW」 — 기준 앞의 옛 활동은 꼬리표가 없어 온통 빨개지지 않는다
+const freshNewOn = () => SGB_FRESH_NEW || !!REL;
+const freshOf = a => { const f = sgbFresh(a, SEEN, Date.now(), REL); return f === 'new' && !freshNewOn() ? '' : f; };
 const freshHtml = a => { const f = freshOf(a);
-  return f ? `<span class="fresh ${f}" title="${f === 'new' ? '새로 추가됨' : '내용이 바뀜'} · ${fmtAt(a.upd)}">${f === 'new' ? '추가' : '수정'}</span>` : ''; };
+  return f ? `<span class="fresh ${f}" title="${f === 'new' ? '새로 올라옴' : '내용이 바뀜'} · ${fmtAt(a.upd)}">${f === 'new' ? 'NEW' : '수정'}</span>` : ''; };
 const fmtAt = iso => { try { const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; } catch (e) { return ''; } };
 // 활동의 날짜(선생님 2026-11-30 「언제 올라왔는지 언제 수정됐는지」) — since = 처음 올린 때, upd = 마지막으로 내용이 바뀐 때
 // (sgbStamp: 같은 파일을 다시 올려도 내용이 같으면 upd 는 그대로). 날짜 없는 옛 기록은 표시 없이 목록 맨 뒤로.
@@ -2901,6 +3020,7 @@ async function loadMeta(){
   const changed = !META || !next || META.at !== next.at;
   META = sgbApplyFix(next);                // 관리자가 앱에서 고친 값으로 덮어 보인다(원본은 그대로)
   if (changed){ stuCache.clear(); actCache.clear(); }
+  try { const r = (await getDoc(doc(fbDb, 'saenggibu', 'rel'))).data(); REL = r?.at ? r : null; } catch (e) { REL = null; }
   // 최근 올린 파일 — 위쪽 줄 한 줄을 통째로 먹어서(선생님 2026-10-29) 「📤 엑셀 올리기」 에 마우스를 올리면 보이게만
   $('upBtn').title = META ? `최근 올린 파일: ${META.file || ''}${META.at ? ' · ' + fmtAt(META.at) : ''}` : '';
   await loadDirty();
@@ -3064,7 +3184,8 @@ function itemCard(a, it, { who = null, mis = null, to = false, edit = false, key
     <tbody>${ses.rows.map((r, k) => `<tr><td class="n">${k + 1}</td>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const body = it.b ? `<div class="body" title="누르면 복사">${esc(it.b)}</div>
     <div class="tools"><button type="button" class="btn line" data-copy>📋 복사</button>${to ? drToHtml(a) : ''}<span>${it.b.length.toLocaleString()}자 · ${sgbNeisBytes(it.b).toLocaleString()}바이트</span></div>` : '';
-  const self = it.s ? `<details><summary>${esc(a.self || '학생 글')} 보기</summary><div class="txt">${esc(it.s)}</div></details>` : '';
+  const self = it.s ? `<details class="self"><summary>${esc(a.self || '학생 글')} 보기</summary><div class="txt self-txt" title="누르면 복사">${esc(it.s)}</div>
+    <div class="tools"><button type="button" class="btn line" data-copy-self>📋 복사</button><span>${it.s.length.toLocaleString()}자 · ${sgbNeisBytes(it.s).toLocaleString()}바이트</span></div></details>` : '';
   const head = who
     ? `<div class="who"><span class="num">${esc(who.g)}-${esc(who.c)}-${esc(who.n)}</span><span class="nm">${esc(who.nm)}</span>
         ${mis && mis.moved ? `<span class="moved-tag">${esc(mis.kind || '학적 변동')}${mis.date ? ' ' + esc(mis.date) : ''}</span>` : ''}
@@ -3082,11 +3203,31 @@ function movedSet(){
   for (const x of META?.mismatch || []) if (x.moved) m.set(`${x.g}-${x.c}-${x.n}|${String(x.nm || '').replace(/\s+/g, '')}`, x);
   return m;
 }
+const freshChip = f => f ? `<span class="fresh ${f}" title="최근 7일 안에 ${f === 'new' ? '새로 올라온 활동이 있습니다' : '내용이 바뀐 자료가 있습니다'}">${f === 'new' ? 'NEW' : '수정'}</span>` : '';
+// 반 칩 — 그 반 학생 가운데 NEW 가 하나라도 있으면 NEW, 아니면 수정
+const stuChipOf = (items, key) => sgbStuChip(items, actById, SEEN['@' + key], REL);
+const rosterChip = (r, k) => sgbRosterChip(r, `${k}-${r.n}`, SEEN[`@${k}-${r.n}`], REL);
+// 명단 칩 — 먼저 명단에 적힌 값(nw · md · 이번 배포 학생 표)으로 바로 그리고, 그 반 학생 문서를 한 번 읽어 정확히 다시 그린다
+// (선생님 2026-12-02 「읽어도 돼, 기능이 들어가는 게 중요」 — 예전에 올린 자료는 명단에 nw · md 가 없다). 읽은 학생은 다시 안 읽는다
+async function stuChipsLoad(list){
+  const seq = stuChipsLoad.seq = (stuChipsLoad.seq || 0) + 1;
+  await Promise.all(list.filter(r => r.cnt || r.warn).map(async r => {
+    let d = null;
+    try { d = await loadStudent(`${r.k}-${r.n}`); } catch (e) { return; }
+    if (seq === stuChipsLoad.seq) stuChipSet(r.k, r.n, stuChipOf(d?.items, `${r.k}-${r.n}`));
+  }));
+}
+function stuChipSet(k, n, f){
+  const b = document.querySelector(`#stus .stu[data-k="${k}"][data-n="${n}"]`);
+  if (!b) return;
+  b.querySelector('.fresh')?.remove();
+  if (f) b.querySelector('.nm').insertAdjacentHTML('afterend', freshChip(f));
+}
 function rosterRows(list, withClass){
   const mv = movedSet();
   return list.map(r => { const m = mv.get(`${r.k}-${r.n}|${String(r.nm || '').replace(/\s+/g, '')}`);
     return `<button type="button" class="stu${m ? ' gone' : ''}${r.k === st.g + '-' + st.c && String(r.n) === String(st.n) ? ' on' : ''}" data-k="${r.k}" data-n="${r.n}">
-    <span class="num">${withClass ? esc(r.k) + '-' : ''}${r.n}</span><span class="nm">${esc(r.nm)}${m ? `<span class="moved-tag">${esc(m.kind || '학적 변동')}</span>` : ''}</span>${r.warn ? '<span class="w" title="학번·이름이 편성표와 다른 자료가 있습니다">⚠</span>' : ''}${r.cnt ? `<span class="k">${r.cnt}</span>` : ''}</button>`; }).join('');
+    <span class="num">${withClass ? esc(r.k) + '-' : ''}${r.n}</span><span class="nm">${esc(r.nm)}${m ? `<span class="moved-tag">${esc(m.kind || '학적 변동')}</span>` : ''}</span>${freshChip(rosterChip(r, r.k))}${r.warn ? '<span class="w" title="학번·이름이 편성표와 다른 자료가 있습니다">⚠</span>' : ''}${r.cnt ? `<span class="k">${r.cnt}</span>` : ''}</button>`; }).join('');
 }
 async function renderStu(){
   drFlush(); drUnwatch();
@@ -3160,6 +3301,8 @@ async function renderStu(){
   };
   $('listOffBtn').onclick = () => { st.listOff = true; save(); listApply(); };
   drFracApply(); drSplitWire(); listApply();
+  if (!q) stuChipsLoad(list);
+
   if (st.n) await renderStuOut();
 }
 // 학생 하나 열기 — 명단 단추·이전/다음에서 같이 쓴다
@@ -3213,14 +3356,25 @@ async function renderStuOut(){
   // 봉사활동 누가기록 — 일반 봉사·프로젝트 봉사를 나이스 입력창처럼 날짜 순 한 표로.
   // 「활동별로 나눠 보기」를 누르면 원래 활동 카드들이 펼쳐진다.
   const vol = sgbVolunteerRows(items, actById);
+  // 표 머리에 NEW · 수정 — 표에 든 봉사 활동마다 보고, 둘 다 있으면 둘 다(누르면 어느 활동인지 title 로)
+  // 줄마다도 — 그 줄이 든 활동이 NEW 면 NEW, 수정이면 수정(선생님 2026-12-02 「활동별 말고 기본 표에서 NEW · 수정을 볼 수 있게」)
+  const volKind = {};
+  const volFresh = (() => {
+    const by = { new: [], mod: [] };
+    for (const id of new Set(vol.map(r => r.srcId))){
+      const a = actById(id), it = items.find(x => x.a === id && freshRowOf(a, x, key)), f = a && it ? freshRowOf(a, it, key) : '';
+      if (f){ by[f].push(a.title); volKind[id] = f; }
+    }
+    return ['new', 'mod'].filter(f => by[f].length).map(f => `<span class="fresh ${f}" title="${esc(by[f].join(', '))}">${f === 'new' ? 'NEW' : '수정'}</span>`).join('');
+  })();
   const volHtml = vol.length ? `<div class="card vol">
-      <div class="card-h"><span class="t">봉사활동 누가기록</span><span class="d">${vol.length}건 · 총 ${vol.at(-1).total}시간 · 날짜 순</span></div>
+      <div class="card-h"><span class="t">봉사활동 누가기록${volFresh}</span><span class="d">${vol.length}건 · 총 ${vol.at(-1).total}시간 · 날짜 순</span></div>
       <div class="where">나이스 봉사활동 누가기록과 같은 칸 차례입니다. 칸을 누르면 그 내용이 복사됩니다.</div>
       ${[...new Set(vol.map(r => r.srcId))].map(id => actById(id)).filter((a, i, all) => a && a.note && all.findIndex(b => b.note === a.note) === i)
         .map(a => noteHtml({ note: `[${a.title}] ${a.note}` })).join('')}
       <div class="neis-wrap"><table class="neis"><colgroup>${['start', 'end', 'area', 'content', 'type', 'place', 'hours', 'total'].map(k => `<col class="c-${k}">`).join('')}</colgroup><thead><tr>${SGB_VOL_COLS.map((c, i) => `<th${i >= 6 ? ' class="r"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>
         ${vol.map(r => `<tr title="${esc(r.src)}"${r.mis ? ' class="mis-row"' : ''}>${['start', 'end', 'area', 'content', 'type', 'place', 'hours'].map(k =>
-          `<td class="c-${k}"${r[k] ? ` data-cp="${esc(r[k])}"` : ''}>${esc(r[k])}${k === 'content' && r.mis ? rowMis(r.mis, r.borrow) : ''}</td>`).join('')}<td class="c-total">${r.total}</td></tr>`).join('')}
+          `<td class="c-${k}"${r[k] ? ` data-cp="${esc(r[k])}"` : ''}>${esc(r[k])}${k === 'content' && volKind[r.srcId] ? `<span class="fresh ${volKind[r.srcId]}" title="${esc(r.src)} — ${volKind[r.srcId] === 'new' ? '새로 올라옴' : '이 학생 내용이 바뀜'}">${volKind[r.srcId] === 'new' ? 'NEW' : '수정'}</span>` : ''}${k === 'content' && r.mis ? rowMis(r.mis, r.borrow) : ''}</td>`).join('')}<td class="c-total">${r.total}</td></tr>`).join('')}
       </tbody></table></div>
       <button type="button" class="btn" id="volSplitBtn" aria-expanded="false">활동별로 나눠 보기 ▾</button>
       <div class="vol-split" id="volSplit" hidden>${items.filter(it => sgbIsVolunteer(actById(it.a))).map(it => itemCard(actById(it.a), it, { key })).join('')}</div>
@@ -3231,8 +3385,9 @@ async function renderStuOut(){
     const a = actById(it.a), got = acts.find(x => x.a === a);
     if (got) got.n++; else acts.push({ a, n: 1 });
   }
-  const shownGroups = ordered.map(gr => ({ ...gr, cards: gr.list.filter(it => !sgbIsVolunteer(actById(it.a))) }));
-  let volPlaced = false;
+  // 봉사 활동은 묶음에서 빼서 맨 아래(행특 아래) 봉사활동 누가기록 표 하나로(선생님 2026-12-02 「봉사활동 누가기록이 가장 아래」)
+  const shownGroups = ordered.map(gr => ({ ...gr, cards: gr.list.filter(it => !sgbIsVolunteer(actById(it.a))) })).filter(gr => gr.cards.length);
+  const volN = items.filter(it => sgbIsVolunteer(actById(it.a))).length;
   const at = _curList.findIndex(r => r.k === `${st.g}-${st.c}` && String(r.n) === String(st.n));
   const prev = at > 0 ? _curList[at - 1] : null, next = at >= 0 && at < _curList.length - 1 ? _curList[at + 1] : null;
   const navBtn = (r, dir) => r ? `<button type="button" class="btn m-step" data-k="${r.k}" data-n="${r.n}" aria-label="${dir === -1 ? '이전' : '다음'} 학생">
@@ -3254,6 +3409,15 @@ async function renderStuOut(){
             <div class="s-id">${esc(st.g)}학년 ${esc(st.c)}반 ${esc(st.n)}번 · ${hakbunOf(st.g, st.c, st.n)}</div></div>
           <div class="s-btns">${fsCtl('v')}
             ${SOLO || EMBED || !can ? '' : '<button type="button" class="btn line new-win" id="soloBtn" title="이 학생만 새 창으로 — 창 두 개를 띄워 놓고 작업할 때">↗ 새 창</button>'}
+            ${EMBED ? '' : `<details class="form-dl stu-print" id="stuPrint"><summary class="btn line" title="보조자료의 기재 내용을 인쇄합니다(유의 사항은 빼고)">🖨 인쇄</summary><div class="form-dl-menu pr-menu">
+              <div class="pm-h">무엇을 인쇄할까요?</div>
+              <button type="button" class="pm-go" data-sp="one"><span class="pm-ic" aria-hidden="true">👤</span><span><b>이 학생 인쇄</b><span class="d">${esc(nm)} · 보조자료 기재 내용</span></span></button>
+              <button type="button" class="pm-go" data-sp="all"><span class="pm-ic" aria-hidden="true">👥</span><span><b>${esc(st.g)}학년 ${esc(st.c)}반 전체 인쇄</b><span class="d">학생마다 따로 · 보조자료 없는 학생은 뺌</span></span></button>
+              <div class="pm-h">설정</div>
+              <div class="pm-opts">
+                <label><input type="checkbox" id="spSelf"${st.prSelf ? ' checked' : ''}><span><b>학생 글도 인쇄</b><span class="d">학생보고서 · 자기 평가서 …</span></span></label>
+                <label title="반 전체를 양면으로 찍을 때 — 쪽 수가 홀수인 학생 뒤에 빈 쪽을 넣어, 학생마다 새 종이 앞면에서 시작합니다"><input type="checkbox" id="spDup"${prDup() ? ' checked' : ''}><span><b>양면 인쇄용</b><span class="d">학생마다 새 종이 앞면에서</span></span></label>
+              </div></div></details>`}
             ${can ? `<button type="button" class="btn${st.drOpen ? ' pri' : ''}" id="drOpenBtn" aria-pressed="${!!st.drOpen}" title="오른쪽에 작성 칸을 띄웁니다 — 보조자료의 「→ 자율」 로 붙여 고칩니다">✏️ 작성</button>` : ''}</div>
         </div>
         <div class="s-sum">${ordered.map(gr => `<span class="tag ${SGB_TAG_CLS[(gr.a.tags || [])[0]] || ''}">${esc(tagTxt(gr.a))} ${gr.list.length}</span>`).join('')}</div>
@@ -3261,20 +3425,17 @@ async function renderStuOut(){
           <ul>${misItems.map(it => `<li>${esc(actById(it.a)?.title || '')} — 원 자료 「<span class="nw">${esc(sgbMisKey(it._mis))}</span> ${esc(it._mis.nm)}」</li>`).join('')}</ul></div>` : ''}
         ${acts.length ? `<nav class="s-acts" id="sActs" aria-label="참여한 활동"><div class="s-acts-in">
           <div class="s-acts-h">참여한 활동 ${acts.length}</div>
-          <ul>${acts.map(({ a, n }) => `<li><button type="button" data-go="${esc(a.id)}"><span class="an">${titleHtml(a)}${n > 1 ? ` <span class="d">${n}건</span>` : ''}${(() => { const it = items.find(x => x.a === a.id && sgbFreshRow(a, x, key, SEEN)); return it ? freshRowHtml(a, it, key) : ''; })()}</span>${tagHtml(a.tags)}</button></li>`).join('')}</ul>
+          <ul>${acts.map(({ a, n }) => `<li><button type="button" data-go="${esc(a.id)}"><span class="an">${titleHtml(a)}${n > 1 ? ` <span class="d">${n}건</span>` : ''}${(() => { const it = items.find(x => x.a === a.id && freshRowOf(a, x, key)); return it ? freshRowHtml(a, it, key) : ''; })()}</span>${tagHtml(a.tags)}</button></li>`).join('')}</ul>
         </div></nav>` : ''}
       </div>
     </div>
     ${items.length ? '' : '<div class="empty" style="padding:30px 10px 10px;">이 학생의 보조자료가 없습니다 — 「✏️ 작성」 에서 바로 쓸 수 있습니다.</div>'}
     ${shownGroups.map(gr => {
-      // 문안 합계 바이트 — 담임이 한 칸에 몰아 넣을 때 한도를 넘는지 미리(영역이 하나로 정해질 때만 한도)
-      const sum = gr.list.reduce((n, it) => n + (it.b ? sgbNeisBytes(it.b) : 0), 0), lim = sgbNeisLimit(gr.a.tags);
-      const gb = sum ? `<span class="gb${lim && sum > lim ? ' over' : ''}" title="이 묶음의 기재 문안을 모두 합친 나이스 바이트">문안 합계 ${sum.toLocaleString()}바이트${lim ? ` / ${lim.toLocaleString()}` : ''}${lim && sum > lim ? ' 넘음' : ''}</span>` : '';
-      const head = `<div class="grp">${tagHtml(gr.a.tags)}<span>${gr.list.length}건</span>${gb}</div>`;
-      // 봉사 표는 누가기록 묶음 맨 앞에 한 번
-      const volPart = (gr.a.tags || []).includes('누') && !volPlaced ? (volPlaced = true, volHtml) : '';
-      return head + volPart + gr.cards.map(it => itemCard(actById(it.a), it, { to: can, key })).join('');
+      // 묶음 머리 — 영역과 건수만(「문안 합계 ○바이트」 는 뺐다 — 선생님 2026-12-02 「굳이 없어도 될 듯」. 카드마다 바이트는 그대로)
+      const head = `<div class="grp">${tagHtml(gr.a.tags)}<span>${gr.cards.length}건</span></div>`;
+      return head + gr.cards.map(it => itemCard(actById(it.a), it, { to: can, key })).join('');
     }).join('')}
+    ${volHtml ? `<div class="grp grp-vol">${tagHtml(['누'])}<span>봉사 ${volN}건</span></div>${volHtml}` : ''}
   </div>`;
   if ($('drOpenBtn')) $('drOpenBtn').onclick = () => drToggle();
   out.querySelector('.sheet').onclick = e => { const b = e.target.closest('[data-to]'); if (b) drAppend(b.dataset.to, b.closest('.card').dataset.b); };
@@ -3290,6 +3451,8 @@ async function renderStuOut(){
   miniWire(out, goAct);
   markSeen([...new Set(items.map(it => it.a))].map(actById));   // 꼬리표는 그린 뒤에 — 이번에는 보이고 다음부터 빠진다
   markSeenRows(items, key);
+  markSeenStu(key);
+  stuChipSet(`${st.g}-${st.c}`, st.n, stuChipOf(items, key));   // 열어 봤으니 명단 칩을 다시(1주일이 지났으면 빠진다)
   // 사진 — 작은 것(반 문서)을 먼저, 고화질(워커)이 오면 바꿔 끼운다. 누르면 크게
   (async () => {
     const g = parseInt(st.g, 10), c = parseInt(st.c, 10), n = parseInt(st.n, 10);
@@ -3313,6 +3476,10 @@ async function renderStuOut(){
     const on = document.querySelector('#stus .stu.on');
     if (on) on.scrollIntoView({ block: 'center' });
   };
+  if ($('stuPrint')){
+    $('stuPrint').onclick = e => { const b = e.target.closest('[data-sp]'); if (b) stuPrint(b.dataset.sp); };
+    $('stuPrint').onchange = e => { if (e.target.id === 'spSelf') st.prSelf = e.target.checked; if (e.target.id === 'spDup') st.prDup = e.target.checked; save(); };
+  }
   if ($('soloBtn')) $('soloBtn').onclick = () => popWin(`saenggibu.html?solo=1&k=${encodeURIComponent(key)}`, 'sgbSolo', 1000);   // 팝업 창(선생님 요청) — 다시 누르면 같은 창에 그 학생
   $('mNav').onclick = e => { const b = e.target.closest('.m-step'); if (b) openStudent(b.dataset.k, b.dataset.n); };
   if ($('volSplitBtn')) $('volSplitBtn').onclick = e => {
@@ -3397,7 +3564,7 @@ function actListHtml(){
     html += `<button type="button" class="act${x.id === st.act ? ' on' : ''}" data-id="${x.id}">
       <span class="t">${titleHtml(x)}${freshHtml(x)}<small>${area ? '' : tagHtml(x.tags)}${esc(x.dept)}${roundTxt(x) ? ' · ' + roundTxt(x) : ''}</small>${whenHtml(x)}</span><span class="n">${x.count}</span></button>`;
   }
-  return html || `<div class="empty">${st.fresh ? (SGB_FRESH_NEW ? '추가되거나 바뀐 활동이 없습니다.' : '바뀐 활동이 없습니다.') : '맞는 활동이 없습니다.'}</div>`;
+  return html || `<div class="empty">${st.fresh ? (freshNewOn() ? '새로 올라오거나 바뀐 활동이 없습니다.' : '바뀐 활동이 없습니다.') : '맞는 활동이 없습니다.'}</div>`;
 }
 async function renderAct(){
   const body = $('body');
@@ -3411,7 +3578,7 @@ async function renderAct(){
       <div class="acts-q"><input type="search" id="actQ" placeholder="활동·부서 찾기" value="${esc(st.q || '')}" aria-label="활동 찾기">
         <div class="acts-tools"><span class="acts-sort" id="actSort" role="group" aria-label="활동 차례">${[['', '최근 순'], ['area', '영역 순']].map(([v, t]) =>
           `<button type="button" data-s="${v}" class="${(st.asort || '') === v ? 'on' : ''}" aria-pressed="${(st.asort || '') === v}">${t}</button>`).join('')}</span>
-        ${nFresh ? `<button type="button" class="fresh-tg${st.fresh ? ' on' : ''}" id="freshTg" aria-pressed="${!!st.fresh}">${SGB_FRESH_NEW ? '추가·수정만' : '수정만'} ${nFresh}</button>` : ''}
+        ${nFresh ? `<button type="button" class="fresh-tg${st.fresh ? ' on' : ''}" id="freshTg" aria-pressed="${!!st.fresh}">${freshNewOn() ? 'NEW·수정만' : '수정만'} ${nFresh}</button>` : ''}
         ${ACT_ONLY ? `<button type="button" class="fresh-tg on" id="onlyTg" aria-pressed="true" title="눌러서 모든 활동 보기">안내판의 바뀐 활동 ${ACT_ONLY.size}개만 ✕</button>` : ''}</div></div>
       <div id="acts">${actListHtml()}</div></section>
     <section class="p-detail" id="actOut"></section>
@@ -3739,11 +3906,15 @@ function drPanelHtml(ck, list, at, d){
       <div class="drp-nav">${step(prev, 'drPrev', '이전 학생', '◀')}<span class="drp-pos">${at + 1} / ${list.length}</span>${step(next, 'drNext', '다음 학생', '▶')}</div>
       <label class="drp-sw"><input type="checkbox" id="drHide"${st.hideHaeng ? ' checked' : ''}> 행특 가리기</label>${fsCtl('d')}
       <button type="button" class="btn sm" id="drClassBtn" title="우리 반 생기부 — 반 전체를 한 페이지에(자율 전체, 진로 전체 …)">📘 반 전체</button>
-      <details class="form-dl drp-print" id="drPrint"><summary class="btn sm">🖨 인쇄</summary><div class="form-dl-menu">
-        <button type="button" data-pr="one">이 학생 인쇄</button>
-        <button type="button" data-pr="all">우리 반 전체 인쇄 <span class="d">— 학생마다 따로(${list.length}명)</span></button>
-        <label><input type="checkbox" id="drPrNoH"${st.hideHaeng ? ' checked' : ''}> 행특 빼고 인쇄</label>
-        <label title="반 전체를 양면으로 찍을 때 — 쪽 수가 홀수인 학생 뒤에 빈 쪽을 넣어, 학생마다 새 종이 앞면에서 시작합니다"><input type="checkbox" id="drPrDup"${prDup() ? ' checked' : ''}> 양면 인쇄용 <span class="d">— 학생마다 새 종이에서</span></label></div></details>
+      <details class="form-dl drp-print" id="drPrint"><summary class="btn sm">🖨 인쇄</summary><div class="form-dl-menu pr-menu">
+        <div class="pm-h">무엇을 인쇄할까요?</div>
+        <button type="button" class="pm-go" data-pr="one"><span class="pm-ic" aria-hidden="true">👤</span><span><b>이 학생 인쇄</b><span class="d">${esc(r.nm)} · 작성한 기재안</span></span></button>
+        <button type="button" class="pm-go" data-pr="all"><span class="pm-ic" aria-hidden="true">👥</span><span><b>우리 반 전체 인쇄</b><span class="d">학생마다 따로(${list.length}명)</span></span></button>
+        <div class="pm-h">설정</div>
+        <div class="pm-opts">
+          <label><input type="checkbox" id="drPrNoH"${st.hideHaeng ? ' checked' : ''}><span><b>행특 빼고 인쇄</b></span></label>
+          <label title="반 전체를 양면으로 찍을 때 — 쪽 수가 홀수인 학생 뒤에 빈 쪽을 넣어, 학생마다 새 종이 앞면에서 시작합니다"><input type="checkbox" id="drPrDup"${prDup() ? ' checked' : ''}><span><b>양면 인쇄용</b><span class="d">학생마다 새 종이 앞면에서</span></span></label>
+        </div></div></details>
     </div>
     <div class="drp-saved" id="drSaved">${d.upd ? `저장됨 ${fmtAt(d.upd)}${d.by && d.by !== me ? ' · ' + esc(whoTxt(d.by)) : ''}` : '쓰는 대로 저장됩니다'}</div>
     ${DR_AREAS.map(([k, nm, t]) => k === 'haeng' && st.hideHaeng ? '<div class="drp-off" id="drOffH">행특은 가려 두었습니다</div>' : drAreaHtml(k, nm, t, d)).join('')}
@@ -4320,8 +4491,8 @@ async function drAppend(k, text){
 // 개세특·행특은 비어 있으면 그 칸을 찍지 않는다(선생님 요청 2026-10-28 — 개세특은 없는 학생이 많다). 자율·진로는 비어도 「작성 전」 으로
 const DR_PR_SKIP = new Set(['gae', 'haeng']);
 const prDate = () => { const t = new Date(); return `${t.getFullYear()}. ${t.getMonth() + 1}. ${t.getDate()}.`; };
-const prHead = (big, small, ds) => `<header class="pr-head"><div class="pr-who"><b class="pr-nm">${big}</b> <span class="pr-id">${small}</span></div>
-  <div class="pr-doc"><b>학교생활기록부 기재안</b> <span>${ds}</span></div></header>`;
+const prHead = (big, small, ds, doc = '학교생활기록부 기재안') => `<header class="pr-head"><div class="pr-who"><b class="pr-nm">${big}</b> <span class="pr-id">${small}</span></div>
+  <div class="pr-doc"><b>${doc}</b> <span>${ds}</span></div></header>`;
 // 인쇄 글꼴(본문 명조) — 인쇄할 때만 불러온다. 못 불러오면(학교 망 등) 2초만 기다리고 바탕체로 찍는다
 let prFontCss = null;
 async function prFonts(){
@@ -4442,6 +4613,65 @@ function prDuplex(){
     }
   });
   return blanks;
+}
+// ── 학생별 보조자료 인쇄(선생님 2026-12-02) — 이 학생만 / 이 반 전체(학생마다 따로). 기재 내용만 깔끔하게:
+// 유의 사항 · 입력 경로는 빼고, 학생 글(학생보고서 · 자기 평가서 …)은 고를 때만(「학생 글도 인쇄」 — 기억한다). 봉사는 누가기록 표 하나로 맨 아래.
+// 영역 묶음 차례는 학생 화면과 같고, 행특을 가려 둔 담임은 행특 보조자료도 뺀다(화면과 같이). 양면 인쇄용은 작성 인쇄와 같은 값(prDup)
+async function spItemsOf(key){
+  const d = await loadStudent(key);
+  const items = [...(d?.items || [])];
+  for (const m of sgbMisFor(META?.mismatch, key).borrow){      // 학번·이름이 어긋나 다른 번호에 적힌 이 학생 자료(학생 화면처럼)
+    let src = null; try { src = await loadStudent(sgbMisKey(m)); } catch (e) {}
+    for (const it of src?.items || []) if (it.a === m.a) items.push(it);
+  }
+  return { nm: d?.nm || '', items };
+}
+function spPageHtml(x, i, total, ds, self, noH){
+  const onlyH = a => (a.tags || []).length > 0 && a.tags.every(t => t === '행');
+  const groups = new Map();
+  for (const it of x.items){
+    const a = actById(it.a);
+    if (!a || sgbIsVolunteer(a) || (noH && onlyH(a))) continue;
+    if (!(it.b || '').trim() && !(self && (it.s || '').trim())) continue;   // 기재 내용이 없는 줄은 뺀다
+    const k = groupKey(a);
+    if (!groups.has(k)) groups.set(k, { a, list: [] });
+    groups.get(k).list.push({ a, it });
+  }
+  const rows = [...groups.values()].sort((p, q) => groupRank(p.a) - groupRank(q.a)).map(gr =>
+    `<tr class="sp-grp"><td><b>${esc(tagTxt(gr.a))}</b><span>${gr.list.length}건</span></td></tr>` + gr.list.map(({ a, it }) => {
+      const b = (it.b || '').trim(), s = self ? (it.s || '').trim() : '';
+      const meta = [a.dept, roundTxt(a), b ? `${sgbNeisBytes(b).toLocaleString()}바이트` : ''].filter(Boolean).join(' · ');
+      return `<tr class="pr-sec sp-act"><td><div class="pr-sh"><b>${esc(a.title)}</b><span class="pr-bytes">${esc(meta)}</span></div>
+        ${b ? `<div class="pr-t">${esc(b)}</div>` : ''}${s ? `<div class="sp-self"><b>${esc(a.self || '학생 글')}</b><div class="pr-t">${esc(s)}</div></div>` : ''}</td></tr>`;
+    }).join('')).join('');
+  return `<section class="pr-page"><table class="pr-frame">
+    <thead><tr><td>${prHead(esc(x.nm), `${esc(x.g)}학년 ${esc(x.c)}반 ${esc(x.n)}번`, ds, '생기부 보조자료 · 기재 내용')}</td></tr></thead>
+    <tbody>${rows || '<tr class="pr-sec"><td><span class="pr-empty">기재 내용이 있는 보조자료가 없습니다</span></td></tr>'}${prVolHtml(sgbVolunteerRows(x.items, actById))}</tbody>
+    <tfoot><tr><td><footer class="pr-foot"><span>${self ? '학생 글 포함' : ''}</span><span>${i + 1} / ${total}</span></footer></td></tr></tfoot>
+  </table></section>`;
+}
+async function stuPrint(which){
+  const g = st.g, c = st.c, ck = `${g}-${c}`;
+  const roster = (rosterView()[ck] || []).filter(r => !r.extra);
+  const people = which === 'one' ? [{ n: st.n, nm: (roster.find(r => String(r.n) === String(st.n)) || {}).nm || '' }]
+    : roster.map(r => ({ n: r.n, nm: r.nm }));
+  if ($('stuPrint')) $('stuPrint').open = false;
+  if (which === 'all') toast(`${g}학년 ${c}반 ${people.length}명의 보조자료를 모으는 중…`, 3000);
+  const self = !!st.prSelf, noH = drCanWrite(g, c) && !!st.hideHaeng;
+  let data;
+  try { data = await Promise.all(people.map(async p => { const r = await spItemsOf(`${ck}-${p.n}`); return { ...p, g, c, nm: p.nm || r.nm, items: r.items }; })); }
+  catch (e) { toast('보조자료를 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요'); return; }
+  const has = x => x.items.some(it => { const a = actById(it.a); return !!a && ((it.b || '').trim() || sgbIsVolunteer(a) || (self && (it.s || '').trim())); });
+  const list = which === 'one' ? data : data.filter(has);
+  if (!list.length){ toast('인쇄할 보조자료가 없습니다'); return; }
+  const ds = prDate();
+  $('printArea').innerHTML = list.map((x, i) => spPageHtml(x, i, list.length, ds, self, noH)).join('');
+  await prFonts();
+  const notes = [];
+  if (which === 'all' && data.length > list.length) notes.push(`보조자료가 없는 학생 ${data.length - list.length}명은 뺐습니다`);
+  if (which === 'all' && prDup()){ const blanks = prDuplex(); if (blanks) notes.push(`양면 인쇄용 빈 쪽 ${blanks}장을 넣었습니다`); }
+  if (notes.length) toast(notes.join(' · '), 6000);
+  window.print();
 }
 window.addEventListener('afterprint', () => { $('printArea').innerHTML = ''; });   // 인쇄가 끝나면 비운다(행특이 화면 뒤에 남지 않게)
 // ── 우리 반 생기부(담임) ── 반 전체를 한 페이지에. 한눈에(학생 × 영역 바이트) · 자율 · 진로 · 개세특 · 행특,
@@ -4639,7 +4869,7 @@ function hmGrouped(list, aOf, row){
 }
 function renderHome(){
   const now = Date.now(), prev = homeVisit(), mine = me();
-  const acts = sgbHomeActs(META.activities, prev, now);
+  const acts = sgbHomeActs(META.activities, prev, now, REL);
   const allMis = misOpen();
   const myMis = allMis.filter(m => actById(m.a)?.by === mine);
   const misList = ROLE.master ? allMis : myMis;
@@ -4731,7 +4961,7 @@ async function homeStus(prev, now){
   }));
   if (!HOME || seq !== homeStus.seq) return;
   const ok = docs.filter(Boolean), fail = docs.length - ok.length, none = fail && !ok.length;
-  const hits = sgbHomeStus(ok, prev, now);
+  const hits = sgbHomeStus(ok, prev, now, REL, actById);
   const nNew = hits.filter(x => x.isNew).length;
   const stat = $('hmStatStu');
   if (stat) stat.innerHTML = `<strong>${none ? '?' : hits.length}</strong><span>우리 반 바뀐 학생</span>${nNew ? `<em>NEW ${nNew}</em>` : ''}${fail ? `<em class="warn">확인 못 함 ${fail}</em>` : ''}`;
@@ -4806,6 +5036,9 @@ document.body.addEventListener('click', e => {
   // 기재 문안 — 복사 단추나 문안 상자를 누르면(글을 끌어 고르는 중이면 그대로 둔다)
   const b = e.target.closest('[data-copy], .card > .body');
   if (b && !(b.classList.contains('body') && String(getSelection())) ) copyText(b.closest('.card').dataset.b);
+  // 학생 글 — 복사 단추나 펼친 글 상자를 누르면(문안과 같이)
+  const sf = e.target.closest('[data-copy-self], details.self > .self-txt');
+  if (sf && !(sf.classList.contains('self-txt') && String(getSelection()))) copyText(sf.closest('details.self').querySelector('.self-txt').textContent);
   const nm = e.target.closest('.note-more');
   if (nm){ const n = nm.closest('.note'); const open = n.classList.toggle('open'); nm.textContent = open ? '접기 ▴' : '더보기 ▾'; return; }
   const f = e.target.closest('.neis td[data-cp]');
@@ -5175,12 +5408,20 @@ async function renderAdmin(){
       <td>${esc(a.title)}${a.orig ? ' <span class="fixed" title="앱에서 고침">✏</span>' : ''}</td>
       <td>${esc(a.dept || '')}</td><td class="d">${esc(a.sheet)}</td>
       <td>${esc(whoTxt(a.by) || '-')}</td><td class="d">${a.upd ? fmtAt(a.upd) : ''}</td><td class="n">${cntOf(a)}</td>
+      <td><select class="rel-pick" data-id="${esc(a.id)}" aria-label="${esc(a.title)} 이번 배포">${[['', '—'], ['new', 'NEW'], ['mod', '수정']].map(([v, t]) =>
+        `<option value="${v}"${(v === 'new' && (REL?.new || []).includes(a.id)) || (v === 'mod' && (REL?.mod || []).includes(a.id)) ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><button type="button" class="btn adm-ed" data-id="${esc(a.id)}">✏ 고치기</button></td></tr>`;
     p.innerHTML = `<h3>⚙ 관리 <span class="d">— 선생님에게만 보입니다</span></h3>
       <div class="sec">잘못 올라간 것은 골라서 지우고, 부서·활동명 같은 안내는 바로 고칩니다(엑셀을 다시 올리지 않아도 됩니다).
         고친 값은 부서가 같은 파일을 다시 올려도 남습니다.</div>
+      <div class="sec" id="relBox"><b>📣 이번 배포</b>
+        <span class="d">— 아래 표의 「이번 배포」 칸에서 NEW · 수정을 고르고 「지금 배포로 알리기」 를 누르면, 고른 활동을 지금 배포한 것으로 보고
+          1주일 동안, 그리고 선생님마다 확인할 때까지 칩으로 알립니다. 지금 앞에 바뀐 다른 것은 알리지 않고, 앞으로 올리는 것은 늘 알립니다.</span>
+        <div class="row"><button type="button" class="btn" id="relGo">지금 배포로 알리기</button>
+          ${REL ? `<span class="d" id="relNow">${esc(fmtAt(REL.at))} 배포 · NEW ${(REL.new || []).length} · 수정 ${(REL.mod || []).length}</span> <button type="button" class="btn line" id="relOff">배포 기준 끄기</button>`
+            : '<span class="d">아직 배포 기준이 없습니다(바뀐 지 7일만 알림)</span>'}</div></div>
       <div class="adm-wrap"><table class="adm-tb"><thead><tr><th><input type="checkbox" id="admAll" aria-label="모두 고르기"></th>
-        <th>구분</th><th>활동명</th><th>부서</th><th>시트</th><th>올린 사람</th><th>날짜</th><th>건수</th><th></th></tr></thead>
+        <th>구분</th><th>활동명</th><th>부서</th><th>시트</th><th>올린 사람</th><th>날짜</th><th>건수</th><th>이번 배포</th><th></th></tr></thead>
         <tbody>${items.map(row).join('')}</tbody></table></div>
       <div class="row"><button type="button" class="btn" id="admDel" disabled>🗑 고른 것 지우기</button>
         <button type="button" class="btn" id="admClose">닫기</button><span id="admMsg"></span></div>
@@ -5190,6 +5431,30 @@ async function renderAdmin(){
     cks().forEach(c => { c.onchange = sync; });
     $('admAll').onchange = e => { cks().forEach(c => { c.checked = e.target.checked; }); sync(); };
     $('admClose').onclick = () => { p.style.display = 'none'; };
+    $('relGo').onclick = async () => {
+      const pick = v => [...p.querySelectorAll('.rel-pick')].filter(x => x.value === v).map(x => x.dataset.id);
+      const nw = pick('new'), md = pick('mod');
+      if (!nw.length && !md.length && !confirm('「이번 배포」 에서 고른 활동이 없습니다 — 지금 앞에 바뀐 것은 모두 알리지 않게 됩니다. 계속할까요?')) return;
+      // 학생 표 — 고른 활동의 학생 줄을 한 번만 읽어(활동 문서) 학생마다 NEW · 수정. 선생님들 명단은 이것만 보고 칩을 그린다(읽기 없이)
+      $('relGo').disabled = true; $('relGo').textContent = '학생 찾는 중…';
+      const stu = {};
+      try {
+        for (const [ids, kind] of [[md, 'mod'], [nw, 'new']]) for (const id of ids){
+          const a = eff.activities.find(x => x.id === id);
+          if (!a) continue;                          // 창체 일정 — 학생 줄이 없다
+          if (kind === 'mod' && sgbIsVolunteer(a)) continue;   // 봉사는 NEW 만
+          for (const r of await sgbLoadRows(sgbIo(), a)) stu[`${r.g}-${r.c}-${r.n}`] = kind;   // NEW 가 수정보다 앞선다(뒤에 써서)
+        }
+      } catch (e) { $('relGo').disabled = false; $('relGo').textContent = '지금 배포로 알리기'; toast('활동 자료를 읽지 못했습니다: ' + (e.message || e)); return; }
+      const rel = { at: new Date().toISOString(), new: nw, mod: md, stu, by: me() };
+      try { await setDoc(doc(fbDb, 'saenggibu', 'rel'), rel); REL = rel; toast(`이번 배포로 알립니다 — NEW ${nw.length} · 수정 ${md.length}, 1주일 · 선생님마다 확인할 때까지`, 4000); renderAdmin(); render(); }
+      catch (e) { toast('저장하지 못했습니다: ' + (e.message || e)); }
+    };
+    if ($('relOff')) $('relOff').onclick = async () => {
+      if (!confirm('배포 기준을 끌까요? 바뀐 지 7일 안의 것만 알립니다.')) return;
+      try { await setDoc(doc(fbDb, 'saenggibu', 'rel'), { at: '', new: [], mod: [], by: me() }); REL = null; toast('배포 기준을 껐습니다'); renderAdmin(); render(); }
+      catch (e) { toast('저장하지 못했습니다: ' + (e.message || e)); }
+    };
     $('admDel').onclick = () => adminDelete(cks().filter(c => c.checked).map(c => c.dataset.id), raw);
     p.querySelectorAll('.adm-ed').forEach(b => { b.onclick = () => adminEditOpen(b.dataset.id, eff); });
   } catch (err) { p.innerHTML = `<span class="err">불러오지 못했습니다: ${esc(err.message || err)}</span>`; }
