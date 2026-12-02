@@ -1950,12 +1950,37 @@ function sgbFormOf(ws, a, kind){
   // 원본 줄 높이 — 학생(같은 학생이 여러 줄이면 몇 번째인지)으로, 창체 일정은 자료 줄 차례로.
   // 내려받을 때 원본에 있던 줄은 원본 높이를 그대로 쓴다.
   const hts = {};
+  // 본문 줄마다 서식(선생님 2026-12-02 「원자료처럼」) — 창체 일정의 굵은 바깥 테두리 · 주마다 긋는 선 · 색칠한 줄 · 굵은 글씨,
+  // 봉사 시트의 색 줄처럼 줄마다 다른 서식을 그대로. 같은 서식은 한 번만 적는다(문서 크기):
+  // sp = 칸 서식 목록, rp = 줄 모양 목록(칸마다 sp 번호를 '1,2,3' 글자로 — Firestore 는 배열 안 배열을 못 담는다), rs = 줄 열쇠(hts 와 같은 열쇠) → rp 번호.
+  // 글꼴은 굵기 · 기울임 · 밑줄 · 글자색만 남긴다(봉사 시트의 노란 글씨 같은 표시 — 선생님 2026-12-02). 이름 · 크기는 본문 글꼴 하나로
+  const sp = [], spAt = new Map(), rp = [], rpAt = new Map(), rs = {};
+  const cellSt = C => {
+    const st = sgbClone(C.style) || {};
+    delete st.protection;
+    const fo = st.font || {};
+    delete st.font;
+    if (fo.bold || fo.italic || fo.underline || fo.color){ st.font = {}; for (const k of ['bold', 'italic', 'underline', 'color']) if (fo[k]) st.font[k] = fo[k]; }
+    const k = JSON.stringify(st);
+    if (!spAt.has(k)){ spAt.set(k, sp.length); sp.push(st); }
+    return spAt.get(k);
+  };
+  const rowSt = R => {
+    const k = Array.from({ length: maxCol }, (_, i) => cellSt(R.getCell(i + 1))).join(',');
+    if (!rpAt.has(k)){ rpAt.set(k, rp.length); rp.push(k); }
+    return rpAt.get(k);
+  };
   const gi = roles.indexOf('g'), ci = roles.indexOf('c'), ni = roles.indexOf('n');
   const content = roles.map((r, k) => /^(b|s|x\d+|v\d+)$/.test(r) ? k : -1).filter(k => k > 0);
   const seen = {};
+  // 창체 일정은 빈 줄(월 사이 띄운 줄)도 줄 자리 그대로라 서식을 뜬다 — 마지막 글자 줄까지
+  let schLast = 0;
+  if (kind === 'sch') for (let r = h + 1; r <= Math.min(ws.rowCount || 0, h + 600); r++)
+    if (Array.from({ length: maxCol }, (_, i) => sgbCellText(ws.getRow(r).getCell(i + 1).value).trim()).some(Boolean)) schLast = r;
   for (let r = h + 1; r <= (ws.rowCount || 0); r++){
     const R = ws.getRow(r);
     const t = k => sgbCellText(R.getCell(k).value).trim();
+    if (kind === 'sch' && r <= schLast){ const key = String(r - h - 1); rs[key] = rowSt(R); if (R.height) hts[key] = R.height; continue; }
     if (!content.some(k => t(k))) continue;
     let key;
     if (kind === 'sch') key = String(r - h - 1);       // 창체 일정은 빈 줄까지 원본 줄 자리 그대로
@@ -1966,9 +1991,12 @@ function sgbFormOf(ws, a, kind){
       key = `${b}#${seen[b] = (seen[b] ?? -1) + 1}`;
     }
     if (R.height) hts[key] = R.height;
+    rs[key] = rowSt(R);
   }
+  // 창체 일정 본문의 병합(월 이름 칸 등) — 줄 자리가 원본 그대로라 그대로 쓴다
+  const dm = kind === 'sch' ? (ws.model?.merges || []).filter(m => { const r0 = +(String(m).match(/^[A-Z]+(\d+)/) || [])[1]; return r0 > h && r0 <= schLast; }) : [];
   const tab = sgbClone(ws.properties?.tabColor);
-  return { v: 1, h, rows, merges, cols, roles, data, types, page, views: sgbClone(ws.views) || [], hts,
+  return { v: 1, h, rows, merges, cols, roles, data, types, page, views: sgbClone(ws.views) || [], hts, sp, rp, rs, dm,
     tab: tab && (tab.argb || tab.theme != null) ? tab : null,
     defH: ws.properties?.defaultRowHeight || null, hf: sgbClone(ws.headerFooter) || null };
 }
@@ -2028,9 +2056,12 @@ function sgbTyped(form, col, v){
   if (t === 'z' && /^\d$/.test(String(v))) return '0' + v;
   return v;
 }
-function sgbDataStyle(form, col){
-  const base = sgbClone((form.data || [])[col]) || {};
-  const st = { ...base, font: { ...SGB_BODY_FONT } };
+// key: 그 줄의 열쇠(sgbExportPlan 의 keys) — 원본에 있던 줄이면 그 줄의 서식(rs → rp → sp), 아니면 첫 자료 줄 서식(data)
+function sgbDataStyle(form, col, key){
+  const ri = key != null && form.rs ? form.rs[key] : null;
+  const own = ri != null && form.rp?.[ri] != null ? form.sp?.[+String(form.rp[ri]).split(',')[col - 1]] : null;
+  const base = sgbClone(own || (form.data || [])[col]) || {};
+  const st = { ...base, font: { ...SGB_BODY_FONT, ...(base.font || {}) } };
   if (sgbWraps(form, col))
     st.alignment = { ...(base.alignment || {}), wrapText: true, vertical: (base.alignment || {}).vertical || 'top' };
   return st;
@@ -2053,6 +2084,21 @@ function sgbRowValues(roles, r, i){
 // 내부결재용 내려받기 — 목차 + 활동마다 시트 하나(원래 시트 이름) + 창체 일정.
 // rowsById: 활동 id → 저장된 줄들, forms: id → 양식(없으면 단순한 틀).
 // 엑셀 시트 이름 규칙(31자, : \ / ? * [ ] 금지, 겹치면 안 됨)을 맞춘다.
+// 받는 엑셀의 시트 차례 · 탭 색 — 영역끼리(선생님 2026-12-02): 목차 · 창체 일정 · 봉사 · 자율 · 자율or진로 · 진로 · (동아리) · 개세특 · 행발.
+// 같은 묶음 안에서는 원본 차례. 탭 색은 앱의 영역 색과 같게(원본 시트 탭 색 대신 — 받으면 영역별로 색이 맞는다)
+const SGB_XL_TOC_TAB = 'FF374151';
+const SGB_XL_GROUPS = [
+  { k: 'sch', t: '창체 일정', c: 'FF6B7280' }, { k: '누', t: '봉사(누가기록)', c: 'FFD97706' }, { k: '자', t: '자율', c: 'FF2563EB' },
+  { k: '자진', t: '자율 또는 진로', c: 'FF14B8A6' }, { k: '진', t: '진로', c: 'FF059669' }, { k: '동', t: '동아리', c: 'FFBE185D' },
+  { k: '개', t: '개세특', c: 'FF9333EA' }, { k: '행', t: '행발', c: 'FF0E7490' }, { k: '', t: '기타', c: 'FF9CA3AF' }];
+function sgbXlGroup(kind, tags){
+  const T = tags || [];
+  if (kind === 'sch') return 0;
+  if (T.includes('누')) return 1;
+  if (T.includes('자') && T.includes('진')) return 3;
+  const gs = T.map(t => SGB_XL_GROUPS.findIndex(g => g.k === t)).filter(i => i > 0);
+  return gs.length ? Math.min(...gs) : SGB_XL_GROUPS.length - 1;
+}
 function sgbExportPlan(meta, rowsById, forms = {}){
   const used = new Set();
   const sheetName = raw => {
@@ -2062,12 +2108,12 @@ function sgbExportPlan(meta, rowsById, forms = {}){
     used.add(name.toLowerCase());
     return name;
   };
-  const toc = [];
-  const out = [];
+  const ents = [];
   const byId = new Map([...(meta.activities || []).map(a => [a.id, ['act', a]]), ...(meta.schedules || []).map(x => [x.id, ['sch', x]])]);
   const ids = [...(meta.order || []).filter(id => byId.has(id)), ...[...byId.keys()].filter(id => !(meta.order || []).includes(id))];
-  for (const id of ids){
+  ids.forEach((id, idx) => {
     const [kind, a] = byId.get(id);
+    const grp = sgbXlGroup(kind, a.tags);
     // 받을 때 시트 이름의 꼬리표 — 관리자가 고쳤거나(orig.tags) 꼬리표 없이 올라온 시트(tagGuess)는 지금 꼬리표로 붙인다
     // 양식 그대로(○○)인 이름으로 올라온 시트는 부서(활동명)으로(label)
     const name = sheetName((a.orig?.tags || a.tagGuess || a.label) && (a.tags || []).length
@@ -2077,20 +2123,40 @@ function sgbExportPlan(meta, rowsById, forms = {}){
     const list = kind === 'sch' ? (a.rows || []) : [...(rowsById[a.id] || [])].sort((x, y) =>
       (x.i != null && y.i != null) ? x.i - y.i : (x.g - y.g || x.c - y.c || x.n - y.n));
     const seen = {};
-    const heights = list.map((r, k) => {
-      if (kind === 'sch') return (form.hts || {})[String(k)] || null;
-      const b = `${r.g}-${r.c}-${r.n}`;
-      return (form.hts || {})[`${b}#${seen[b] = (seen[b] ?? -1) + 1}`] || null;
-    });
-    out.push({ name, form, rows: list.map((r, k) => sgbRowValues(form.roles, r, k)), heights, styled: !!forms[a.id] });
+    const keys = list.map(r => { if (kind === 'sch') return null; const b = `${r.g}-${r.c}-${r.n}`; return `${b}#${seen[b] = (seen[b] ?? -1) + 1}`; })
+      .map((k, i) => k ?? String(i));
+    const heights = keys.map(k => (form.hts || {})[k] || null);
     const cnt = kind === 'sch' ? list.filter(r => (r.v || []).some(Boolean)).length : list.length;
-    toc.push([kind === 'sch' ? '창체 일정' : (a.tags || []).map(t => SGB_TAGS[t] || t).join(' 또는 '), a.title, a.dept, a.area, cnt, name, a.file || '']);
+    ents.push({ grp, idx, kind, a, list, keys, form,
+      sheet: { name, grp, tab: { argb: SGB_XL_GROUPS[grp].c }, form, rows: list.map((r, k) => sgbRowValues(form.roles, r, k)), heights, keys, styled: !!forms[a.id] },
+      toc: [SGB_XL_GROUPS[grp].t, a.title, a.dept, a.area, cnt, name, a.file || ''] });
+  });
+  // 봉사활동 누가기록은 한 시트로 — 프로젝트 봉사만 따로(선생님 2026-12-02 「봉사는 프로젝트봉사 1개 · 봉사활동 1개 두 개만」,
+  // 「봉사활동에 해당하는 누가기록만」 — 독서 같은 다른 누가기록은 그대로). 바탕은 원래 봉사 시트(이름에 봉사 · 원본 양식 있는 것),
+  // 다른 봉사 시트의 줄은 같은 이름의 칸 → 같은 뜻의 칸(시작일자 · 시간 · 봉사활동내용 …)으로 옮겨 뒤에 붙인다. 어느 활동인지는 '활동명' 칸에
+  const vol = ents.filter(e => e.kind === 'act' && sgbIsVolunteer(e.a) && !/프로젝트/.test(`${e.a.sheet}${e.a.title}`));
+  if (vol.length > 1){
+    const main = vol.find(e => /봉사/.test(e.a.sheet) && e.sheet.styled) || vol.find(e => e.sheet.styled) || vol[0];
+    const tx = main.a.extra || [];
+    const move = (e, r) => {
+      const sx = e.a.extra || [];
+      return { ...r, x: tx.map(lab => {
+        let j = sx.findIndex(l => sgbNorm(l) === sgbNorm(lab));
+        if (j < 0 && sgbVolField(lab)) j = sx.findIndex(l => sgbVolField(l) === sgbVolField(lab));
+        return j >= 0 ? (r.x || [])[j] ?? '' : /활동\s*명/.test(lab) ? e.a.title : '';
+      }) };
+    };
+    const list = [...main.list], keys = [...main.keys], heights = [...main.sheet.heights];
+    for (const e of vol) if (e !== main) for (const r of e.list){ list.push(move(e, r)); keys.push(null); heights.push(null); }
+    Object.assign(main.sheet, { rows: list.map((r, k) => sgbRowValues(main.form.roles, r, k)), keys, heights });
+    for (const e of vol) if (e !== main){ e.toc[5] = main.sheet.name; e.drop = true; }
   }
+  ents.sort((x, y) => x.grp - y.grp || x.idx - y.idx);
   const tocName = sheetName('목차');
-  const tocForm = sgbPlainForm({ title: '생기부 보조자료 — 목차', cols: ['구분', '활동명', '부서', '입력 영역', '건수', '시트', '파일'] }, 'sch');
-  tocForm.cols = [null, ...[14, 40, 14, 30, 7, 34, 26].map(w => ({ w, hidden: false }))];
-  // 목차는 맨 뒤 — 원본 시트 차례를 흐트러뜨리지 않게
-  return [...out, { name: tocName, form: tocForm, rows: toc.map(v => ['', ...v]), heights: [], styled: false }];
+  const tocForm = sgbPlainForm({ title: '학교생활기록부 기재 보조자료 — 목차', cols: ['구분', '활동명', '부서', '입력 영역', '건수', '시트', '파일'] }, 'sch');
+  tocForm.cols = [null, ...[16, 40, 14, 30, 7, 34, 26].map(w => ({ w, hidden: false }))];
+  // 목차가 맨 앞(선생님 2026-12-02), 그다음 영역 차례
+  return [{ name: tocName, grp: -1, tab: { argb: SGB_XL_TOC_TAB }, form: tocForm, rows: ents.map(e => ['', ...e.toc]), heights: [], styled: false }, ...ents.filter(e => !e.drop).map(e => e.sheet)];
 }
 
 // 활동 조각·원본 양식 문서 이름 — 내용 지문(ver)이 있으면 이름에 붙인다(바뀐 활동은 새 이름으로 써서, 끝나지 않은
@@ -4915,7 +4981,8 @@ async function buildWorkbook(EJ, plan){
   for (const sh of plan){
     const f = sh.form;
     const props = {};
-    if (f.tab) props.tabColor = f.tab;                     // 아래 시트 탭 색
+    const tab = sh.tab || f.tab;                          // 아래 시트 탭 색 — 영역 색(sgbExportPlan)
+    if (tab) props.tabColor = tab;
     if (f.defH) props.defaultRowHeight = f.defH;
     const ws = wb.addWorksheet(sh.name, { views: f.views || [], pageSetup: f.page || {}, properties: props,
       ...(f.hf ? { headerFooter: f.hf } : {}) });
@@ -4942,9 +5009,10 @@ async function buildWorkbook(EJ, plan){
         if (!(f.roles || [])[col] && !(f.data || [])[col]) continue;
         const C = R.getCell(col);
         if (vals[col] !== '' && vals[col] != null) C.value = sgbTyped(f, col, vals[col]);
-        C.style = sgbDataStyle(f, col);
+        C.style = sgbDataStyle(f, col, (sh.keys || [])[i]);
       }
     });
+    for (const m of f.dm || []) { try { ws.mergeCells(m); } catch (e) {} }   // 창체 일정 본문의 병합 — 값을 채운 뒤에
   }
   return wb.xlsx.writeBuffer();
 }
@@ -4970,7 +5038,7 @@ $('dlBtn').onclick = async () => {
     const d = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
     const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     const link = document.createElement('a');
-    link.href = url; link.download = `생기부 보조자료_${d}.xlsx`;
+    link.href = url; link.download = `학교생활기록부 기재 보조자료_${d}.xlsx`;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     toast('엑셀 파일을 만들었습니다');
